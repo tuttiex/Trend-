@@ -8,38 +8,47 @@ class TwitterApiIo {
         // Standalone service URL
         this.baseUrl = 'https://api.twitterapi.io/twitter';
 
+        this.trendKey = config.twitter.blipbirdKey || this.apiKey;
+        this.trendSource = config.twitter.blipbirdKey ? 'BLIPBIRD' : 'TWITTER_API_IO';
+        this.trendUrl = config.twitter.blipbirdKey
+            ? 'https://api.blipbird.com/twitter/trends'
+            : `${this.baseUrl}/trends`;
+
         // Credentials for posting (User Context)
         this.username = config.twitter.username;
         this.password = config.twitter.password;
         this.email = config.twitter.email;
         this.proxy = config.twitter.proxy;
 
-        if (!this.apiKey) {
-            logger.warn('TwitterAPI.io Key is missing in config!');
+        if (!this.trendKey) {
+            logger.warn('No standalone X trend key configured');
         }
     }
 
     async getTrends(woeid) {
-        if (!this.apiKey) {
-            throw new Error('TwitterAPI.io Key is not configured.');
+        if (!this.trendKey) {
+            throw new Error('X trend key is not configured.');
         }
 
         const options = {
             method: 'GET',
-            url: `${this.baseUrl}/trends`,
+            url: this.trendUrl,
+            maxRedirects: 0,
+            timeout: 15000,
             params: { woeid: woeid },
             headers: {
-                'X-API-Key': this.apiKey,
+                'X-API-Key': this.trendKey,
                 'Accept': 'application/json'
             }
         };
 
         try {
-            logger.info(`Fetching trends from twitterapi.io (Standalone) for WOEID: ${woeid}`);
+            logger.info(`Fetching trends from ${this.trendSource} for WOEID: ${woeid}`);
             const response = await axios.request(options);
             
             // Standardize output for Fusion Brain
             const apiData = response.data;
+            if (apiData?.status === 'error') throw new Error('Trend request failed');
             let results = [];
 
             if (Array.isArray(apiData) && apiData.length > 0) {
@@ -58,7 +67,7 @@ class TwitterApiIo {
 
             return results;
         } catch (error) {
-            logger.error('TwitterAPI.io Error:', error.message);
+            logger.error(`${this.trendSource} Error:`, error.message);
             return [];
         }
     }

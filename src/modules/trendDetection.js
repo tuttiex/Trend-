@@ -20,6 +20,7 @@ class TrendDetector {
         this.weights = {
             'OFFICIAL_API': 1.2,
             'TWITTER_API_IO': 0.8,
+            'BLIPBIRD': 0.8,
             'TIKTOK_API': 1.0,
             'TRENDS24': 0.7,
             'GETDAYTRENDS': 0.6
@@ -39,7 +40,7 @@ class TrendDetector {
         ]);
 
         let allSourceData = [];
-        const sourceNames = ['OFFICIAL_API', 'TWITTER_API_IO', 'TIKTOK_API'];
+        const sourceNames = ['OFFICIAL_API', twitterApiIo.trendSource, 'TIKTOK_API'];
         apiResults.forEach((res, i) => {
             if (res.status === 'fulfilled' && res.value.length > 0) {
                 allSourceData.push({ source: sourceNames[i], trends: res.value });
@@ -142,7 +143,7 @@ class TrendDetector {
         ]);
 
         let allSourceData = [];
-        const sourceNames = ['OFFICIAL_API', 'TWITTER_API_IO'];
+        const sourceNames = ['OFFICIAL_API', twitterApiIo.trendSource];
         apiResults.forEach((res, i) => {
             if (res.status === 'fulfilled' && res.value.length > 0) {
                 allSourceData.push({ source: sourceNames[i], trends: res.value });
