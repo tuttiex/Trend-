@@ -36,6 +36,8 @@ module.exports = {
         accessSecret: process.env.TWITTER_ACCESS_SECRET,
         bearerToken: process.env.TWITTER_BEARER_TOKEN,
 
+        // Optional paid regional trends only. Login and posting never use this key.
+        blipbirdKey: process.env.BLIPBIRD_API_KEY?.trim(),
         // TwitterAPI.io (RapidAPI)
         twitterApiIoKey: process.env.TWITTERAPI_IO_KEY,
         username: process.env.TWITTER_USERNAME, // For login/cookie generation
